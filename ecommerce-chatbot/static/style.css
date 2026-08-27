@@ -1,0 +1,313 @@
+/* ==========================================================================
+   Design direction (from our UI/UX inspiration catalog):
+   - Animated gradient background, similar to ShaderGradient's soft moving blobs
+   - Glassmorphism panels with a subtle border and blur, like Aceternity cards
+   - Bold, minimal hero typography, like Supahero's hero sections
+   ========================================================================== */
+
+:root {
+  --bg: #08080c;
+  --panel: rgba(255, 255, 255, 0.05);
+  --panel-border: rgba(255, 255, 255, 0.1);
+  --text: #f2f2f5;
+  --text-dim: #9a9aa5;
+  --accent-1: #7c5cff;
+  --accent-2: #ff5c9c;
+  --bubble-bot: rgba(255, 255, 255, 0.06);
+  --bubble-user: linear-gradient(135deg, var(--accent-1), var(--accent-2));
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  min-height: 100vh;
+  background: var(--bg);
+  font-family: "Segoe UI", system-ui, sans-serif;
+  color: var(--text);
+  overflow-x: hidden;
+  position: relative;
+}
+
+/* ---------- Animated background blobs (ShaderGradient-inspired) ---------- */
+.bg-glow {
+  position: fixed;
+  width: 60vw;
+  height: 60vw;
+  border-radius: 50%;
+  filter: blur(120px);
+  opacity: 0.28;
+  z-index: -1;
+  animation: drift 18s ease-in-out infinite alternate;
+}
+.bg-glow-1 {
+  background: var(--accent-1);
+  top: -20%;
+  left: -10%;
+}
+.bg-glow-2 {
+  background: var(--accent-2);
+  bottom: -20%;
+  right: -10%;
+  animation-delay: -9s;
+}
+@keyframes drift {
+  from { transform: translate(0, 0) scale(1); }
+  to   { transform: translate(6%, 6%) scale(1.15); }
+}
+
+/* ---------- Navbar ---------- */
+.navbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px 48px;
+  border-bottom: 1px solid var(--panel-border);
+  background: rgba(8, 8, 12, 0.7);
+  backdrop-filter: blur(16px);
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 700;
+  font-size: 18px;
+}
+.brand-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, var(--accent-1), var(--accent-2));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+}
+.nav-links {
+  display: flex;
+  gap: 32px;
+  font-size: 14px;
+}
+.nav-links a {
+  color: var(--text-dim);
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+.nav-links a:hover {
+  color: var(--text);
+}
+.cart-btn {
+  padding: 9px 18px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid var(--panel-border);
+  font-size: 13px;
+  color: var(--text);
+}
+
+/* ---------- Hero ---------- */
+.hero {
+  text-align: center;
+  padding: 64px 24px 40px;
+}
+.hero h1 {
+  font-size: clamp(28px, 5vw, 42px);
+  font-weight: 700;
+  background: linear-gradient(135deg, #fff, #b8b8c8);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.hero p {
+  color: var(--text-dim);
+  margin-top: 10px;
+  font-size: 15px;
+}
+.suggestions {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 24px;
+}
+.chip {
+  padding: 9px 18px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--panel-border);
+  font-size: 12.5px;
+  color: var(--text-dim);
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease, transform 0.2s ease;
+}
+.chip:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: var(--text);
+  transform: translateY(-2px);
+}
+
+/* ---------- Chat panel (glassmorphism, Aceternity-style) ---------- */
+.chat-section {
+  max-width: 900px;
+  margin: 0 auto 24px;
+  padding: 0 24px;
+}
+.chat-panel {
+  background: var(--panel);
+  border: 1px solid var(--panel-border);
+  border-radius: 20px;
+  backdrop-filter: blur(20px);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+  overflow: hidden;
+}
+.chat-panel-header {
+  padding: 18px 26px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border-bottom: 1px solid var(--panel-border);
+  background: rgba(255, 255, 255, 0.02);
+}
+.bot-avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, var(--accent-1), var(--accent-2));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 19px;
+  box-shadow: 0 4px 16px rgba(124, 92, 255, 0.4);
+}
+.header-text .name {
+  font-weight: 600;
+  font-size: 15px;
+}
+.header-text .status {
+  font-size: 12px;
+  color: var(--text-dim);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #4ade80;
+  box-shadow: 0 0 8px #4ade80;
+}
+
+.messages {
+  padding: 28px;
+  min-height: 380px;
+  max-height: 460px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.msg-row { display: flex; }
+.msg-row.bot { justify-content: flex-start; }
+.msg-row.user { justify-content: flex-end; }
+
+.bubble {
+  max-width: 70%;
+  padding: 13px 18px;
+  border-radius: 18px;
+  font-size: 14.5px;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  animation: pop-in 0.2s ease;
+}
+.bubble.bot {
+  background: var(--bubble-bot);
+  border: 1px solid var(--panel-border);
+  border-bottom-left-radius: 4px;
+}
+.bubble.user {
+  background: var(--bubble-user);
+  color: white;
+  border-bottom-right-radius: 4px;
+}
+@keyframes pop-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.typing {
+  display: flex;
+  gap: 4px;
+  padding: 13px 18px;
+  background: var(--bubble-bot);
+  border: 1px solid var(--panel-border);
+  border-radius: 18px;
+  border-bottom-left-radius: 4px;
+  width: fit-content;
+}
+.typing span {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--text-dim);
+  animation: bounce 1.2s infinite;
+}
+.typing span:nth-child(2) { animation-delay: 0.2s; }
+.typing span:nth-child(3) { animation-delay: 0.4s; }
+@keyframes bounce {
+  0%, 60%, 100% { transform: translateY(0); opacity: 0.5; }
+  30% { transform: translateY(-4px); opacity: 1; }
+}
+
+.input-bar {
+  padding: 20px 26px;
+  border-top: 1px solid var(--panel-border);
+  display: flex;
+  gap: 12px;
+  background: rgba(255, 255, 255, 0.02);
+}
+.input-bar input {
+  flex: 1;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--panel-border);
+  border-radius: 14px;
+  padding: 13px 18px;
+  color: var(--text);
+  font-size: 14px;
+  outline: none;
+}
+.input-bar input::placeholder { color: var(--text-dim); }
+.send-btn {
+  padding: 0 22px;
+  border-radius: 14px;
+  border: none;
+  background: linear-gradient(135deg, var(--accent-1), var(--accent-2));
+  color: white;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 4px 16px rgba(124, 92, 255, 0.4);
+  transition: transform 0.15s ease;
+}
+.send-btn:hover { transform: translateY(-1px); }
+.send-btn:active { transform: translateY(0); }
+
+.note {
+  text-align: center;
+  color: var(--text-dim);
+  font-size: 12.5px;
+  margin-top: 18px;
+  padding-bottom: 40px;
+}
+
+@media (max-width: 640px) {
+  .navbar { padding: 14px 18px; }
+  .nav-links { display: none; }
+  .bubble { max-width: 82%; }
+}

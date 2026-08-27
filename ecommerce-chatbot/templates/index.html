@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ShopMate - Your Shopping Assistant</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+</head>
+<body>
+
+  <!-- Animated gradient blobs sit behind everything as the page background -->
+  <div class="bg-glow bg-glow-1"></div>
+  <div class="bg-glow bg-glow-2"></div>
+
+  <nav class="navbar">
+    <div class="brand">
+      <div class="brand-icon">🛍️</div>
+      ShopMate
+    </div>
+    <div class="nav-links">
+      <a href="#">Shop</a>
+      <a href="#">Categories</a>
+      <a href="#">Track Order</a>
+      <a href="#">Support</a>
+    </div>
+    <div class="cart-btn">🛒 Cart (0)</div>
+  </nav>
+
+  <header class="hero">
+    <h1>Your personal shopping assistant</h1>
+    <p>Ask about products, stock, prices, or track your order — instantly.</p>
+    <div class="suggestions">
+      <button class="chip" data-message="Is the Smart Watch in stock?">Is the Smart Watch in stock?</button>
+      <button class="chip" data-message="Track order ORD1002">Track order ORD1002</button>
+      <button class="chip" data-message="Show me shoes under 3000 rupees">Show me shoes under ₹3000</button>
+    </div>
+  </header>
+
+  <main class="chat-section">
+    <div class="chat-panel">
+      <div class="chat-panel-header">
+        <div class="bot-avatar">🛍️</div>
+        <div class="header-text">
+          <div class="name">ShopMate Assistant</div>
+          <div class="status"><span class="dot"></span> Online now</div>
+        </div>
+      </div>
+
+      <div class="messages" id="messages">
+        <div class="msg-row bot">
+          <div class="bubble bot">Hi! I'm ShopMate 👋 Ask me about products, stock, or your order status.</div>
+        </div>
+      </div>
+
+      <form class="input-bar" id="chat-form">
+        <input type="text" id="chat-input" placeholder="Type your message..." autocomplete="off" />
+        <button type="submit" class="send-btn">Send</button>
+      </form>
+    </div>
+    <p class="note">Powered by Groq AI — answers are based on our live product catalog</p>
+  </main>
+
+  <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
