@@ -1,10 +1,11 @@
 {
-  "name": "vite-react-ts",
+  "name": "shopbot-ai-assistant",
   "private": true,
   "version": "0.0.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "prebuild": "node scripts/fetch-assets.mjs",
     "build": "tsc -b && vite build",
     "lint": "eslint .",
     "preview": "vite preview"
