@@ -3,32 +3,34 @@ E-Commerce Support Chatbot - Backend Server
 
 This is the main server for our chatbot. It does three simple things:
 1. Serves the chat webpage to the browser
-2. Loads our store's product and order data from a JSON file
+2. Loads our store's product and order data from Supabase (our database)
 3. Sends the customer's question, along with the store data, to Groq's AI
    model and sends the AI's answer back to the browser
-
-We keep the store data in a plain JSON file (products.json) instead of a real
-database, because for a hackathon demo we just need believable data, not a
-production database.
 """
 
 import os
-import json
 from flask import Flask, render_template, request, jsonify
 from groq import Groq
+from supabase import create_client
 from dotenv import load_dotenv
 
-# Load the GROQ_API_KEY from a .env file so we never hardcode secrets in code.
+# Load secrets (API keys, database URL) from a .env file so we never
+# hardcode them in code.
 load_dotenv()
 
 app = Flask(__name__)
-client = Groq(api_key=os.environ.get("GROQ_API_KEY"))
+groq_client = Groq(api_key=os.environ.get("GROQ_API_KEY"))
+supabase = create_client(
+    os.environ.get("SUPABASE_URL"),
+    os.environ.get("SUPABASE_KEY"),
+)
 
 
 def load_store_data():
-    """Read the product and order catalog from products.json."""
-    with open("products.json", "r") as file:
-        return json.load(file)
+    """Fetch the current product catalog and order list from Supabase."""
+    products = supabase.table("products").select("*").execute().data
+    orders = supabase.table("orders").select("*").execute().data
+    return {"products": products, "orders": orders}
 
 
 def build_system_prompt(store_data):
@@ -81,7 +83,7 @@ def home():
 def chat():
     """
     Receive a customer message from the browser, ask Groq's AI for a reply
-    using our store data as context, and send the reply back.
+    using our live Supabase store data as context, and send the reply back.
     """
     user_message = request.json.get("message", "").strip()
 
@@ -91,7 +93,7 @@ def chat():
     store_data = load_store_data()
     system_prompt = build_system_prompt(store_data)
 
-    response = client.chat.completions.create(
+    response = groq_client.chat.completions.create(
         model="llama-3.3-70b-versatile",
         messages=[
             {"role": "system", "content": system_prompt},
