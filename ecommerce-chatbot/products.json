@@ -1,0 +1,17 @@
+{
+  "products": [
+    { "id": "P001", "name": "Running Shoes", "category": "Footwear", "price": 2499, "stock": 12 },
+    { "id": "P002", "name": "Wireless Earbuds", "category": "Electronics", "price": 1999, "stock": 0 },
+    { "id": "P003", "name": "Cotton T-Shirt", "category": "Clothing", "price": 599, "stock": 45 },
+    { "id": "P004", "name": "Smart Watch", "category": "Electronics", "price": 4999, "stock": 7 },
+    { "id": "P005", "name": "Yoga Mat", "category": "Fitness", "price": 899, "stock": 20 },
+    { "id": "P006", "name": "Backpack", "category": "Accessories", "price": 1299, "stock": 3 },
+    { "id": "P007", "name": "Sunglasses", "category": "Accessories", "price": 799, "stock": 0 },
+    { "id": "P008", "name": "Formal Shirt", "category": "Clothing", "price": 1099, "stock": 18 }
+  ],
+  "orders": [
+    { "order_id": "ORD1001", "product": "Running Shoes", "status": "Shipped", "expected_delivery": "2026-08-30" },
+    { "order_id": "ORD1002", "product": "Smart Watch", "status": "Out for Delivery", "expected_delivery": "2026-08-28" },
+    { "order_id": "ORD1003", "product": "Yoga Mat", "status": "Delivered", "expected_delivery": "2026-08-25" }
+  ]
+}

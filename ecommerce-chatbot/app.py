@@ -1,0 +1,108 @@
+"""
+E-Commerce Support Chatbot - Backend Server
+
+This is the main server for our chatbot. It does three simple things:
+1. Serves the chat webpage to the browser
+2. Loads our store's product and order data from a JSON file
+3. Sends the customer's question, along with the store data, to Groq's AI
+   model and sends the AI's answer back to the browser
+
+We keep the store data in a plain JSON file (products.json) instead of a real
+database, because for a hackathon demo we just need believable data, not a
+production database.
+"""
+
+import os
+import json
+from flask import Flask, render_template, request, jsonify
+from groq import Groq
+from dotenv import load_dotenv
+
+# Load the GROQ_API_KEY from a .env file so we never hardcode secrets in code.
+load_dotenv()
+
+app = Flask(__name__)
+client = Groq(api_key=os.environ.get("GROQ_API_KEY"))
+
+
+def load_store_data():
+    """Read the product and order catalog from products.json."""
+    with open("products.json", "r") as file:
+        return json.load(file)
+
+
+def build_system_prompt(store_data):
+    """
+    Turn our raw product/order data into instructions the AI can follow.
+
+    We give the AI the full catalog up front so it can answer questions like
+    "is X in stock" or "where is my order" without needing a database lookup
+    on our side - the AI reads the data directly from this prompt.
+    """
+    products_text = "\n".join(
+        f"- {p['name']} (ID: {p['id']}, Category: {p['category']}, "
+        f"Price: Rs.{p['price']}, Stock: {p['stock']} units)"
+        for p in store_data["products"]
+    )
+
+    orders_text = "\n".join(
+        f"- Order {o['order_id']}: {o['product']} - Status: {o['status']} "
+        f"(Expected delivery: {o['expected_delivery']})"
+        for o in store_data["orders"]
+    )
+
+    return f"""You are a friendly customer support assistant for an online store.
+Answer customer questions using ONLY the store data below. Be concise and helpful.
+
+If a product has 0 stock, tell the customer it is out of stock and suggest a
+similar in-stock product from the same category if one exists.
+
+If the customer asks about an order and gives an order ID, look it up below.
+If the order ID is not in the list, say you could not find that order.
+
+If a question is unrelated to shopping, products, or orders, politely say you
+can only help with store-related questions.
+
+PRODUCTS:
+{products_text}
+
+ORDERS:
+{orders_text}
+"""
+
+
+@app.route("/")
+def home():
+    """Show the chat webpage."""
+    return render_template("index.html")
+
+
+@app.route("/chat", methods=["POST"])
+def chat():
+    """
+    Receive a customer message from the browser, ask Groq's AI for a reply
+    using our store data as context, and send the reply back.
+    """
+    user_message = request.json.get("message", "").strip()
+
+    if not user_message:
+        return jsonify({"reply": "Please type a message."})
+
+    store_data = load_store_data()
+    system_prompt = build_system_prompt(store_data)
+
+    response = client.chat.completions.create(
+        model="llama-3.3-70b-versatile",
+        messages=[
+            {"role": "system", "content": system_prompt},
+            {"role": "user", "content": user_message},
+        ],
+        temperature=0.4,
+    )
+
+    reply = response.choices[0].message.content
+    return jsonify({"reply": reply})
+
+
+if __name__ == "__main__":
+    app.run(debug=True, port=5000)
